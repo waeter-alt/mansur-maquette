@@ -1811,9 +1811,9 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .sd-bouton--discord {
 .sd-club-corps b { font-weight: 500; color: var(--couleur-texte); }
 /* (2026-12-05) La flèche après le texte : elle se dessine (le trait, puis la pointe), puis descend doucement en boucle pour
    inviter à défiler. Un clic glisse jusqu'à la liste des réseaux. Mode calme : dessinée d'emblée, immobile. */
-/* (2026-12-05, croquis de Duncan) Grande flèche à boucle, partie du bout du texte. Une fois dessinée, elle fait ressort : la boucle se
-   tasse et s'élargit, la pointe remonte, puis tout se détend un peu au-delà du repos et se pose (déformation du tracé, animate en SVG,
-   lancée par le code à l'apparition ; ni en mode calme ni aux niveaux allégés). */
+/* (2026-12-05, croquis de Duncan) Grande flèche à boucle, partie du bout du texte. Une fois dessinée, elle ondule comme un serpent :
+   une vague parcourt le trait de la queue (fixée au texte) vers la tête, et la pointe tourne avec le corps. Tracé recalculé par le
+   code à chaque image, seulement quand la flèche est à l'écran ; ni en mode calme ni aux niveaux allégés (voir « serpent »). */
 .sd-club-fleche { display: block; width: 200px; height: 317px; margin: -34px 0 0 clamp(120px, 34%, 200px); color: var(--metal-clair); transition: color .25s; }
 .sd-club-fleche:hover { color: var(--metal-reflet); }
 @container (max-width: 900px) { .sd-club-fleche { width: 170px; height: 270px; margin: -30px 0 0 34%; } }
@@ -2181,7 +2181,7 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .sd-bouton--discord {
             '<p class="sd-club-corps sd-revele" style="--k:5">Derrière, il y a Maéva, la présidente de l\'asso, qui gère à peu près tout le reste.</p>' +
             '<p class="sd-club-corps sd-revele" style="--k:6">Et entre deux pracs un peu chaotiques, ils font du contenu pour les réseaux.</p>' +
             '<a href="#" class="sd-club-fleche sd-revele" style="--k:7" aria-label="Descendre vers les réseaux du club">' +
-              '<svg viewBox="0 0 240 380" aria-hidden="true" focusable="false"><path class="sd-fleche-trait" pathLength="1" d="M2.0 4.0C60.0 -6.0 140.0 6.0 146.0 58.0C150.0 100.0 82.0 98.0 70.0 132.0C58.0 168.0 96.0 196.0 128.0 186.0C150.0 178.0 152.0 150.0 132.0 148.0C112.0 146.0 110.0 178.0 140.0 196.0C175.0 216.0 222.0 228.0 218.0 280.0C216.0 312.0 196.0 332.0 166.0 346.0"><animate class="sd-fleche-ressort" begin="indefinite" attributeName="d" dur="2.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.24;.33;.43;.52;1" keySplines=".45 0 .75 .4;.2 .9 .3 1;.4 0 .6 1;.4 0 .6 1;0 0 1 1" values="M2.0 4.0C60.0 -6.0 140.0 6.0 146.0 58.0C150.0 100.0 82.0 98.0 70.0 132.0C58.0 168.0 96.0 196.0 128.0 186.0C150.0 178.0 152.0 150.0 132.0 148.0C112.0 146.0 110.0 178.0 140.0 196.0C175.0 216.0 222.0 228.0 218.0 280.0C216.0 312.0 196.0 332.0 166.0 346.0;M1.6 3.3C60.0 -4.9 140.0 4.9 146.7 47.6C151.6 82.0 78.2 80.4 63.7 108.2C49.4 137.8 91.9 160.7 127.8 152.5C152.4 146.0 154.6 123.0 132.2 121.4C109.9 119.7 107.6 146.0 141.2 160.7C180.4 177.1 233.0 187.0 228.6 229.6C226.3 255.8 203.9 272.2 170.3 283.7;M2.2 4.3C60.0 -6.4 140.0 6.4 145.7 62.1C149.3 107.0 83.6 104.9 72.6 141.2C61.6 179.8 97.7 209.7 128.1 199.0C149.0 190.5 150.9 160.5 131.9 158.4C112.9 156.2 111.0 190.5 139.5 209.7C172.8 231.1 217.4 244.0 213.6 299.6C211.7 333.8 192.7 355.2 164.2 370.2;M1.9 3.9C60.0 -5.8 140.0 5.8 146.2 56.3C150.4 97.0 81.1 95.1 68.4 128.0C55.8 163.0 95.0 190.1 127.9 180.4C150.6 172.7 152.7 145.5 132.1 143.6C111.5 141.6 109.4 172.7 140.3 190.1C176.3 209.5 224.8 221.2 220.6 271.6C218.6 302.6 198.0 322.0 167.1 335.6;M2.0 4.0C60.0 -6.0 140.0 6.0 146.0 58.0C150.0 100.0 82.0 98.0 70.0 132.0C58.0 168.0 96.0 196.0 128.0 186.0C150.0 178.0 152.0 150.0 132.0 148.0C112.0 146.0 110.0 178.0 140.0 196.0C175.0 216.0 222.0 228.0 218.0 280.0C216.0 312.0 196.0 332.0 166.0 346.0;M2.0 4.0C60.0 -6.0 140.0 6.0 146.0 58.0C150.0 100.0 82.0 98.0 70.0 132.0C58.0 168.0 96.0 196.0 128.0 186.0C150.0 178.0 152.0 150.0 132.0 148.0C112.0 146.0 110.0 178.0 140.0 196.0C175.0 216.0 222.0 228.0 218.0 280.0C216.0 312.0 196.0 332.0 166.0 346.0"/></path><path class="sd-fleche-pointe" pathLength="1" d="M171.0 314.0L166.0 346.0L214.0 341.0"><animate class="sd-fleche-ressort" begin="indefinite" attributeName="d" dur="2.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.24;.33;.43;.52;1" keySplines=".45 0 .75 .4;.2 .9 .3 1;.4 0 .6 1;.4 0 .6 1;0 0 1 1" values="M171.0 314.0L166.0 346.0L214.0 341.0;M175.9 257.5L170.3 283.7L224.1 279.6;M168.9 336.0L164.2 370.2L209.8 364.9;M172.2 304.6L167.1 335.6L216.5 330.8;M171.0 314.0L166.0 346.0L214.0 341.0;M171.0 314.0L166.0 346.0L214.0 341.0"/></path></svg></a>' +
+              '<svg viewBox="0 0 240 380" aria-hidden="true" focusable="false"><path class="sd-fleche-trait" pathLength="1" d="M2.0 4.0C60.0 -6.0 140.0 6.0 146.0 58.0C150.0 100.0 82.0 98.0 70.0 132.0C58.0 168.0 96.0 196.0 128.0 186.0C150.0 178.0 152.0 150.0 132.0 148.0C112.0 146.0 110.0 178.0 140.0 196.0C175.0 216.0 222.0 228.0 218.0 280.0C216.0 312.0 196.0 332.0 166.0 346.0"></path><path class="sd-fleche-pointe" pathLength="1" d="M171.0 314.0L166.0 346.0L214.0 341.0"></path></svg></a>' +
           '</div>' +
           carteClub +
         '</div>' +
@@ -3827,9 +3827,51 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .sd-bouton--discord {
 
     // Apparition des blocs au défilement (une seule fois). Mode calme : tout est visible tout de suite (voir le CSS).
     const minuteriesPret = [];
+    // La flèche du club en serpent (2026-12-05) : le trait est échantillonné une fois au repos (points et normales), puis chaque
+    // image décale chaque point le long de sa normale par une onde qui avance vers la tête. L'amplitude est nulle à la queue (le
+    // trait reste accroché au texte) et monte le long du corps ; la pointe garde son dessin à main levée, tournée selon le corps.
+    const serpent = (() => {
+      const fleche = scene.querySelector('.sd-club-fleche');
+      let id = 0, t0 = 0, lance = false, visible = false, points = null, normales = null, pointeRepos = null, angleRepos = 0;
+      const N = 90, AMPLITUDE = 7, ONDES = 1.5, VITESSE = 0.6; // unités du dessin (240 de large), ondes sur le corps, ondes par seconde
+      const trait = fleche && fleche.querySelector('.sd-fleche-trait'), pointe = fleche && fleche.querySelector('.sd-fleche-pointe');
+      const mesurer = () => {
+        const L = trait.getTotalLength();
+        points = []; normales = [];
+        for (let i = 0; i <= N; i++) {
+          const s = L * i / N, p = trait.getPointAtLength(s), a = trait.getPointAtLength(Math.max(0, s - 1)), b = trait.getPointAtLength(Math.min(L, s + 1));
+          const dx = b.x - a.x, dy = b.y - a.y, n = Math.hypot(dx, dy) || 1;
+          points.push([p.x, p.y]); normales.push([-dy / n, dx / n]);
+        }
+        // La pointe au repos, relative au bout du trait, et la direction du bout (pour la faire tourner ensuite).
+        const nb = pointe.getAttribute('d').match(/-?[\d.]+/g).map(Number), [bx, by] = points[N], [ax, ay] = points[N - 4];
+        pointeRepos = [[nb[0] - bx, nb[1] - by], [nb[4] - bx, nb[5] - by]];
+        angleRepos = Math.atan2(by - ay, bx - ax);
+      };
+      const pas = t => {
+        const temps = (t - t0) / 1000, entree = Math.min(1, temps / 1.5), corps = [];
+        for (let i = 0; i <= N; i++) {
+          const u = i / N, accroche = Math.min(1, u / 0.3), env = accroche * accroche * (3 - 2 * accroche); // 0 à la queue, 1 dès le premier tiers
+          const decal = AMPLITUDE * entree * env * Math.sin(2 * Math.PI * (u * ONDES - temps * VITESSE));
+          corps.push([points[i][0] + normales[i][0] * decal, points[i][1] + normales[i][1] * decal]);
+        }
+        trait.setAttribute('d', 'M' + corps.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L'));
+        const [bx, by] = corps[N], [ax, ay] = corps[N - 4], rot = Math.atan2(by - ay, bx - ax) - angleRepos, c = Math.cos(rot), s = Math.sin(rot);
+        const aile = ([x, y]) => (bx + x * c - y * s).toFixed(1) + ' ' + (by + x * s + y * c).toFixed(1);
+        pointe.setAttribute('d', 'M' + aile(pointeRepos[0]) + 'L' + bx.toFixed(1) + ' ' + by.toFixed(1) + 'L' + aile(pointeRepos[1]));
+        id = requestAnimationFrame(pas);
+      };
+      const reprendre = () => { if (lance && visible && !id) id = requestAnimationFrame(pas); };
+      const observateur = fleche && new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (!visible) { cancelAnimationFrame(id); id = 0; } else reprendre(); });
+      if (observateur) observateur.observe(fleche);
+      return {
+        lancer() { if (!fleche || lance) return; mesurer(); lance = true; t0 = performance.now(); reprendre(); },
+        arreter() { cancelAnimationFrame(id); id = 0; if (observateur) observateur.disconnect(); }
+      };
+    })();
     function reveler(el) {
       el.classList.add('vu');
-      if (el.matches('.sd-club-fleche') && !calme && qualite === 'complet') minuteriesPret.push(setTimeout(() => el.querySelectorAll('.sd-fleche-ressort').forEach(a => a.beginElement()), 2700));
+      if (el.matches('.sd-club-fleche') && !calme && qualite === 'complet') minuteriesPret.push(setTimeout(serpent.lancer, 2700));
       observateurRevele.unobserve(el);
       minuteriesPret.push(setTimeout(() => el.classList.add('pret'), calme ? 0 : 1200));
       if (!calme) (el.matches('.sd-chiffre') ? [el.querySelector('b')] : el.querySelectorAll('.sd-chiffre b')).forEach(compter); // les chiffres comptent jusqu'à leur valeur
@@ -3883,7 +3925,7 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .sd-bouton--discord {
     }));
     scene.querySelectorAll('.sd-revele').forEach(el => observateurRevele.observe(el));
     miseEnPageNav();
-    function arreterNav() { observateurVedette.disconnect(); observateurNav.disconnect(); observateurRevele.disconnect(); cancelAnimationFrame(idMiseEnPageNav); clearInterval(minuterieMatch); cancelAnimationFrame(idGlisse); cancelAnimationFrame(idPortail); cancelAnimationFrame(idHero); idHero = 0; cancelAnimationFrame(idMolette); minuteriesPret.forEach(clearTimeout); }
+    function arreterNav() { observateurVedette.disconnect(); observateurNav.disconnect(); observateurRevele.disconnect(); cancelAnimationFrame(idMiseEnPageNav); clearInterval(minuterieMatch); cancelAnimationFrame(idGlisse); cancelAnimationFrame(idPortail); cancelAnimationFrame(idHero); idHero = 0; cancelAnimationFrame(idMolette); minuteriesPret.forEach(clearTimeout); serpent.arreter(); }
 
     return {
       changerQualite(niveau) {
@@ -5546,9 +5588,9 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .mo-bouton--discord {
 .mo-club-corps b { font-weight: 500; color: var(--couleur-texte); }
 /* (2026-12-05) La flèche après le texte : elle se dessine (le trait, puis la pointe), puis descend doucement en boucle pour
    inviter à défiler. Un clic glisse jusqu'à la liste des réseaux. Mode calme : dessinée d'emblée, immobile. */
-/* (2026-12-05, croquis de Duncan) Grande flèche à boucle, partie du bout du texte. Une fois dessinée, elle fait ressort : la boucle se
-   tasse et s'élargit, la pointe remonte, puis tout se détend un peu au-delà du repos et se pose (déformation du tracé, animate en SVG,
-   lancée par le code à l'apparition ; ni en mode calme ni aux niveaux allégés). */
+/* (2026-12-05, croquis de Duncan) Grande flèche à boucle, partie du bout du texte. Une fois dessinée, elle ondule comme un serpent :
+   une vague parcourt le trait de la queue (fixée au texte) vers la tête, et la pointe tourne avec le corps. Tracé recalculé par le
+   code à chaque image, seulement quand la flèche est à l'écran ; ni en mode calme ni aux niveaux allégés (voir « serpent »). */
 .mo-club-fleche { display: block; width: 200px; height: 317px; margin: -34px 0 0 clamp(120px, 34%, 200px); color: var(--metal-clair); transition: color .25s; }
 .mo-club-fleche:hover { color: var(--metal-reflet); }
 @container (max-width: 900px) { .mo-club-fleche { width: 170px; height: 270px; margin: -30px 0 0 34%; } }
@@ -5984,7 +6026,7 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .mo-barre-actions { -
             '<p class="mo-club-corps mo-revele" style="--k:5">Derrière, il y a Maéva, la présidente de l\'asso, qui gère à peu près tout le reste.</p>' +
             '<p class="mo-club-corps mo-revele" style="--k:6">Et entre deux pracs un peu chaotiques, ils font du contenu pour les réseaux.</p>' +
             '<a href="#" class="mo-club-fleche mo-revele" style="--k:7" aria-label="Descendre vers les réseaux du club">' +
-              '<svg viewBox="0 0 240 380" aria-hidden="true" focusable="false"><path class="mo-fleche-trait" pathLength="1" d="M2.0 4.0C60.0 -6.0 140.0 6.0 146.0 58.0C150.0 100.0 82.0 98.0 70.0 132.0C58.0 168.0 96.0 196.0 128.0 186.0C150.0 178.0 152.0 150.0 132.0 148.0C112.0 146.0 110.0 178.0 140.0 196.0C175.0 216.0 222.0 228.0 218.0 280.0C216.0 312.0 196.0 332.0 166.0 346.0"><animate class="mo-fleche-ressort" begin="indefinite" attributeName="d" dur="2.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.24;.33;.43;.52;1" keySplines=".45 0 .75 .4;.2 .9 .3 1;.4 0 .6 1;.4 0 .6 1;0 0 1 1" values="M2.0 4.0C60.0 -6.0 140.0 6.0 146.0 58.0C150.0 100.0 82.0 98.0 70.0 132.0C58.0 168.0 96.0 196.0 128.0 186.0C150.0 178.0 152.0 150.0 132.0 148.0C112.0 146.0 110.0 178.0 140.0 196.0C175.0 216.0 222.0 228.0 218.0 280.0C216.0 312.0 196.0 332.0 166.0 346.0;M1.6 3.3C60.0 -4.9 140.0 4.9 146.7 47.6C151.6 82.0 78.2 80.4 63.7 108.2C49.4 137.8 91.9 160.7 127.8 152.5C152.4 146.0 154.6 123.0 132.2 121.4C109.9 119.7 107.6 146.0 141.2 160.7C180.4 177.1 233.0 187.0 228.6 229.6C226.3 255.8 203.9 272.2 170.3 283.7;M2.2 4.3C60.0 -6.4 140.0 6.4 145.7 62.1C149.3 107.0 83.6 104.9 72.6 141.2C61.6 179.8 97.7 209.7 128.1 199.0C149.0 190.5 150.9 160.5 131.9 158.4C112.9 156.2 111.0 190.5 139.5 209.7C172.8 231.1 217.4 244.0 213.6 299.6C211.7 333.8 192.7 355.2 164.2 370.2;M1.9 3.9C60.0 -5.8 140.0 5.8 146.2 56.3C150.4 97.0 81.1 95.1 68.4 128.0C55.8 163.0 95.0 190.1 127.9 180.4C150.6 172.7 152.7 145.5 132.1 143.6C111.5 141.6 109.4 172.7 140.3 190.1C176.3 209.5 224.8 221.2 220.6 271.6C218.6 302.6 198.0 322.0 167.1 335.6;M2.0 4.0C60.0 -6.0 140.0 6.0 146.0 58.0C150.0 100.0 82.0 98.0 70.0 132.0C58.0 168.0 96.0 196.0 128.0 186.0C150.0 178.0 152.0 150.0 132.0 148.0C112.0 146.0 110.0 178.0 140.0 196.0C175.0 216.0 222.0 228.0 218.0 280.0C216.0 312.0 196.0 332.0 166.0 346.0;M2.0 4.0C60.0 -6.0 140.0 6.0 146.0 58.0C150.0 100.0 82.0 98.0 70.0 132.0C58.0 168.0 96.0 196.0 128.0 186.0C150.0 178.0 152.0 150.0 132.0 148.0C112.0 146.0 110.0 178.0 140.0 196.0C175.0 216.0 222.0 228.0 218.0 280.0C216.0 312.0 196.0 332.0 166.0 346.0"/></path><path class="mo-fleche-pointe" pathLength="1" d="M171.0 314.0L166.0 346.0L214.0 341.0"><animate class="mo-fleche-ressort" begin="indefinite" attributeName="d" dur="2.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.24;.33;.43;.52;1" keySplines=".45 0 .75 .4;.2 .9 .3 1;.4 0 .6 1;.4 0 .6 1;0 0 1 1" values="M171.0 314.0L166.0 346.0L214.0 341.0;M175.9 257.5L170.3 283.7L224.1 279.6;M168.9 336.0L164.2 370.2L209.8 364.9;M172.2 304.6L167.1 335.6L216.5 330.8;M171.0 314.0L166.0 346.0L214.0 341.0;M171.0 314.0L166.0 346.0L214.0 341.0"/></path></svg></a>' +
+              '<svg viewBox="0 0 240 380" aria-hidden="true" focusable="false"><path class="mo-fleche-trait" pathLength="1" d="M2.0 4.0C60.0 -6.0 140.0 6.0 146.0 58.0C150.0 100.0 82.0 98.0 70.0 132.0C58.0 168.0 96.0 196.0 128.0 186.0C150.0 178.0 152.0 150.0 132.0 148.0C112.0 146.0 110.0 178.0 140.0 196.0C175.0 216.0 222.0 228.0 218.0 280.0C216.0 312.0 196.0 332.0 166.0 346.0"></path><path class="mo-fleche-pointe" pathLength="1" d="M171.0 314.0L166.0 346.0L214.0 341.0"></path></svg></a>' +
           '</div>' +
           carteClub +
         '</div>' +
@@ -8067,9 +8109,51 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .mo-barre-actions { -
 
     // Apparition des blocs au défilement (une seule fois). Mode calme : tout est visible tout de suite (voir le CSS).
     const minuteriesPret = [];
+    // La flèche du club en serpent (2026-12-05) : le trait est échantillonné une fois au repos (points et normales), puis chaque
+    // image décale chaque point le long de sa normale par une onde qui avance vers la tête. L'amplitude est nulle à la queue (le
+    // trait reste accroché au texte) et monte le long du corps ; la pointe garde son dessin à main levée, tournée selon le corps.
+    const serpent = (() => {
+      const fleche = scene.querySelector('.mo-club-fleche');
+      let id = 0, t0 = 0, lance = false, visible = false, points = null, normales = null, pointeRepos = null, angleRepos = 0;
+      const N = 90, AMPLITUDE = 7, ONDES = 1.5, VITESSE = 0.6; // unités du dessin (240 de large), ondes sur le corps, ondes par seconde
+      const trait = fleche && fleche.querySelector('.mo-fleche-trait'), pointe = fleche && fleche.querySelector('.mo-fleche-pointe');
+      const mesurer = () => {
+        const L = trait.getTotalLength();
+        points = []; normales = [];
+        for (let i = 0; i <= N; i++) {
+          const s = L * i / N, p = trait.getPointAtLength(s), a = trait.getPointAtLength(Math.max(0, s - 1)), b = trait.getPointAtLength(Math.min(L, s + 1));
+          const dx = b.x - a.x, dy = b.y - a.y, n = Math.hypot(dx, dy) || 1;
+          points.push([p.x, p.y]); normales.push([-dy / n, dx / n]);
+        }
+        // La pointe au repos, relative au bout du trait, et la direction du bout (pour la faire tourner ensuite).
+        const nb = pointe.getAttribute('d').match(/-?[\d.]+/g).map(Number), [bx, by] = points[N], [ax, ay] = points[N - 4];
+        pointeRepos = [[nb[0] - bx, nb[1] - by], [nb[4] - bx, nb[5] - by]];
+        angleRepos = Math.atan2(by - ay, bx - ax);
+      };
+      const pas = t => {
+        const temps = (t - t0) / 1000, entree = Math.min(1, temps / 1.5), corps = [];
+        for (let i = 0; i <= N; i++) {
+          const u = i / N, accroche = Math.min(1, u / 0.3), env = accroche * accroche * (3 - 2 * accroche); // 0 à la queue, 1 dès le premier tiers
+          const decal = AMPLITUDE * entree * env * Math.sin(2 * Math.PI * (u * ONDES - temps * VITESSE));
+          corps.push([points[i][0] + normales[i][0] * decal, points[i][1] + normales[i][1] * decal]);
+        }
+        trait.setAttribute('d', 'M' + corps.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L'));
+        const [bx, by] = corps[N], [ax, ay] = corps[N - 4], rot = Math.atan2(by - ay, bx - ax) - angleRepos, c = Math.cos(rot), s = Math.sin(rot);
+        const aile = ([x, y]) => (bx + x * c - y * s).toFixed(1) + ' ' + (by + x * s + y * c).toFixed(1);
+        pointe.setAttribute('d', 'M' + aile(pointeRepos[0]) + 'L' + bx.toFixed(1) + ' ' + by.toFixed(1) + 'L' + aile(pointeRepos[1]));
+        id = requestAnimationFrame(pas);
+      };
+      const reprendre = () => { if (lance && visible && !id) id = requestAnimationFrame(pas); };
+      const observateur = fleche && new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (!visible) { cancelAnimationFrame(id); id = 0; } else reprendre(); });
+      if (observateur) observateur.observe(fleche);
+      return {
+        lancer() { if (!fleche || lance) return; mesurer(); lance = true; t0 = performance.now(); reprendre(); },
+        arreter() { cancelAnimationFrame(id); id = 0; if (observateur) observateur.disconnect(); }
+      };
+    })();
     function reveler(el) {
       el.classList.add('vu');
-      if (el.matches('.mo-club-fleche') && !calme && qualite === 'complet') minuteriesPret.push(setTimeout(() => el.querySelectorAll('.mo-fleche-ressort').forEach(a => a.beginElement()), 2700));
+      if (el.matches('.mo-club-fleche') && !calme && qualite === 'complet') minuteriesPret.push(setTimeout(serpent.lancer, 2700));
       observateurRevele.unobserve(el);
       minuteriesPret.push(setTimeout(() => el.classList.add('pret'), calme ? 0 : 1200));
       if (!calme) (el.matches('.mo-chiffre') ? [el.querySelector('b')] : el.querySelectorAll('.mo-chiffre b')).forEach(compter); // les chiffres comptent jusqu'à leur valeur
@@ -8129,7 +8213,7 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .mo-barre-actions { -
     }, { passive: true });
     scene.querySelectorAll('.mo-revele').forEach(el => observateurRevele.observe(el));
     miseEnPageNav();
-    function arreterNav() { observateurVedette.disconnect(); observateurNav.disconnect(); observateurRevele.disconnect(); cancelAnimationFrame(idMiseEnPageNav); clearInterval(minuterieMatch); cancelAnimationFrame(idGlisse); cancelAnimationFrame(idPortail); cancelAnimationFrame(idHero); idHero = 0; cancelAnimationFrame(idMolette); minuteriesPret.forEach(clearTimeout); }
+    function arreterNav() { observateurVedette.disconnect(); observateurNav.disconnect(); observateurRevele.disconnect(); cancelAnimationFrame(idMiseEnPageNav); clearInterval(minuterieMatch); cancelAnimationFrame(idGlisse); cancelAnimationFrame(idPortail); cancelAnimationFrame(idHero); idHero = 0; cancelAnimationFrame(idMolette); minuteriesPret.forEach(clearTimeout); serpent.arreter(); }
 
     return {
       changerQualite(niveau) {
