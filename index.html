@@ -1809,6 +1809,20 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .sd-bouton--discord {
   -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
 .sd-club-corps { margin: 0; max-width: 44ch; font: 400 clamp(18px, 1.35vw, 20px)/1.65 var(--sd-police-texte); color: color-mix(in srgb, var(--couleur-texte) 80%, transparent); }
 .sd-club-corps b { font-weight: 500; color: var(--couleur-texte); }
+/* (2026-12-05) La flèche après le texte : elle se dessine (le trait, puis la pointe), puis descend doucement en boucle pour
+   inviter à défiler. Un clic glisse jusqu'à la liste des réseaux. Mode calme : dessinée d'emblée, immobile. */
+.sd-club-fleche { display: block; width: 56px; height: 84px; margin: -8px 0 0 4px; color: var(--metal-clair); transition: color .25s; }
+.sd-club-fleche:hover { color: var(--metal-reflet); }
+.sd-club-fleche:focus-visible { outline: 2px solid var(--metal-clair); outline-offset: 4px; border-radius: 4px; }
+.sd-club-fleche svg { width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--metal-clair) 35%, transparent)); }
+.sd-club-fleche path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.sd-club-fleche.vu .sd-fleche-trait { stroke-dashoffset: 0; transition: stroke-dashoffset .9s cubic-bezier(.6, 0, .3, 1) .9s; }
+.sd-club-fleche.vu .sd-fleche-pointe { stroke-dashoffset: 0; transition: stroke-dashoffset .35s ease-out 1.75s; }
+.sd-club-fleche.vu svg { animation: sd-fleche-invite 2.4s ease-in-out 2.3s infinite; }
+@keyframes sd-fleche-invite { 0%, 100% { transform: none; } 50% { transform: translateY(9px); } }
+.sd-scene[data-calme] .sd-club-fleche path { stroke-dashoffset: 0; transition: none; }
+.sd-scene[data-calme] .sd-club-fleche svg, html:is([data-qualite="allege"], [data-qualite="minimal"]) .sd-club-fleche svg { animation: none; }
 /* (2026-12-05) La carte : la France en points (pixels) d'or éteint, plus vifs autour des villes des joueurs, reliées par des arcs.
    Deux calques de même cadre : les points (révélés de haut en bas, par paliers, comme un balayage d'écran), puis arcs et étoiles.
    Tout est fixe une fois révélé, sauf un halo lent autour des étoiles (coupé en mode calme et aux niveaux allégés). */
@@ -2163,7 +2177,9 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .sd-bouton--discord {
             '<h2 class="sd-club-titre"><span class="sd-revele" style="--k:1">Cinq joueurs.</span><span class="sd-revele" style="--k:2">Trois villes.</span><span class="sd-revele" style="--k:3"><em>Un seul serveur.</em></span></h2>' +
             '<p class="sd-club-corps sd-revele" style="--k:4">Ils s\'arrachent sur Valo chaque samedi soir pour gagner leurs matchs de Premier, juste parce qu\'ils kiffent le jeu.</p>' +
             '<p class="sd-club-corps sd-revele" style="--k:5">Derrière, il y a Maéva, la présidente de l\'asso, qui gère à peu près tout le reste.</p>' +
-            '<p class="sd-club-corps sd-revele" style="--k:6">Et entre deux pracs un peu chaotiques, ils font du contenu pour les réseaux. C\'est juste en dessous.</p>' +
+            '<p class="sd-club-corps sd-revele" style="--k:6">Et entre deux pracs un peu chaotiques, ils font du contenu pour les réseaux.</p>' +
+            '<a href="#" class="sd-club-fleche sd-revele" style="--k:7" aria-label="Descendre vers les réseaux du club">' +
+              '<svg viewBox="0 0 60 90" aria-hidden="true" focusable="false"><path class="sd-fleche-trait" pathLength="1" d="M12 3C3 27 45 33 30 80"/><path class="sd-fleche-pointe" pathLength="1" d="M18 69L30 81L41 68"/></svg></a>' +
           '</div>' +
           carteClub +
         '</div>' +
@@ -3750,6 +3766,8 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .sd-bouton--discord {
     }
     // Les liens internes (menu, boutons, pied de page) et les liens encore inconnus (« bientôt ») : aucun ne change l'adresse du lab.
     scene.addEventListener('click', e => {
+      // La flèche du club : vers la liste des réseaux, juste sous le menu.
+      if (e.target.closest('.sd-club-fleche')) { e.preventDefault(); glisserVers(Math.max(0, hautDansLaPage(scene.querySelector('.sd-canaux-cadre')) - 90)); return; }
       const lien = e.target.closest('[data-cible], [data-bientot]');
       if (!lien) return;
       e.preventDefault();
@@ -5523,6 +5541,20 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .mo-bouton--discord {
   -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
 .mo-club-corps { margin: 0; max-width: 44ch; font: 400 clamp(18px, calc(1.35 * var(--mo-vw)), 20px)/1.65 var(--mo-police-texte); color: color-mix(in srgb, var(--couleur-texte) 80%, transparent); }
 .mo-club-corps b { font-weight: 500; color: var(--couleur-texte); }
+/* (2026-12-05) La flèche après le texte : elle se dessine (le trait, puis la pointe), puis descend doucement en boucle pour
+   inviter à défiler. Un clic glisse jusqu'à la liste des réseaux. Mode calme : dessinée d'emblée, immobile. */
+.mo-club-fleche { display: block; width: 56px; height: 84px; margin: -8px 0 0 4px; color: var(--metal-clair); transition: color .25s; }
+.mo-club-fleche:hover { color: var(--metal-reflet); }
+.mo-club-fleche:focus-visible { outline: 2px solid var(--metal-clair); outline-offset: 4px; border-radius: 4px; }
+.mo-club-fleche svg { width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--metal-clair) 35%, transparent)); }
+.mo-club-fleche path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.mo-club-fleche.vu .mo-fleche-trait { stroke-dashoffset: 0; transition: stroke-dashoffset .9s cubic-bezier(.6, 0, .3, 1) .9s; }
+.mo-club-fleche.vu .mo-fleche-pointe { stroke-dashoffset: 0; transition: stroke-dashoffset .35s ease-out 1.75s; }
+.mo-club-fleche.vu svg { animation: mo-fleche-invite 2.4s ease-in-out 2.3s infinite; }
+@keyframes mo-fleche-invite { 0%, 100% { transform: none; } 50% { transform: translateY(9px); } }
+.mo-scene[data-calme] .mo-club-fleche path { stroke-dashoffset: 0; transition: none; }
+.mo-scene[data-calme] .mo-club-fleche svg, html:is([data-qualite="allege"], [data-qualite="minimal"]) .mo-club-fleche svg { animation: none; }
 /* (2026-12-05) La carte : la France en points (pixels) d'or éteint, plus vifs autour des villes des joueurs, reliées par des arcs.
    Deux calques de même cadre : les points (révélés de haut en bas, par paliers, comme un balayage d'écran), puis arcs et étoiles.
    Tout est fixe une fois révélé, sauf un halo lent autour des étoiles (coupé en mode calme et aux niveaux allégés). */
@@ -5945,7 +5977,9 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .mo-barre-actions { -
             '<h2 class="mo-club-titre"><span class="mo-revele" style="--k:1">Cinq joueurs.</span><span class="mo-revele" style="--k:2">Trois villes.</span><span class="mo-revele" style="--k:3"><em>Un seul serveur.</em></span></h2>' +
             '<p class="mo-club-corps mo-revele" style="--k:4">Ils s\'arrachent sur Valo chaque samedi soir pour gagner leurs matchs de Premier, juste parce qu\'ils kiffent le jeu.</p>' +
             '<p class="mo-club-corps mo-revele" style="--k:5">Derrière, il y a Maéva, la présidente de l\'asso, qui gère à peu près tout le reste.</p>' +
-            '<p class="mo-club-corps mo-revele" style="--k:6">Et entre deux pracs un peu chaotiques, ils font du contenu pour les réseaux. C\'est juste en dessous.</p>' +
+            '<p class="mo-club-corps mo-revele" style="--k:6">Et entre deux pracs un peu chaotiques, ils font du contenu pour les réseaux.</p>' +
+            '<a href="#" class="mo-club-fleche mo-revele" style="--k:7" aria-label="Descendre vers les réseaux du club">' +
+              '<svg viewBox="0 0 60 90" aria-hidden="true" focusable="false"><path class="mo-fleche-trait" pathLength="1" d="M12 3C3 27 45 33 30 80"/><path class="mo-fleche-pointe" pathLength="1" d="M18 69L30 81L41 68"/></svg></a>' +
           '</div>' +
           carteClub +
         '</div>' +
@@ -7952,6 +7986,8 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .mo-barre-actions { -
     }
     // Les liens internes (menu, boutons, pied de page) et les liens encore inconnus (« bientôt ») : aucun ne change l'adresse du lab.
     scene.addEventListener('click', e => {
+      // La flèche du club : vers la liste des réseaux, juste sous le menu.
+      if (e.target.closest('.mo-club-fleche')) { e.preventDefault(); glisserVers(Math.max(0, hautDansLaPage(scene.querySelector('.mo-canaux-cadre')) - 90)); return; }
       const lien = e.target.closest('[data-cible], [data-bientot]');
       if (!lien) return;
       e.preventDefault();
