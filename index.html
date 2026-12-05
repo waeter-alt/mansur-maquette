@@ -1799,7 +1799,7 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .sd-bouton--discord {
   mask: var(--etoile) 0 0 / 56px 56px repeat, var(--sd-apparition); mask-composite: intersect; }
 .sd-club-une { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: clamp(32px, 5vw, 96px);
   min-height: var(--h); padding: clamp(150px, 18vh, 180px) clamp(24px, 6vw, 110px) clamp(56px, 9vh, 110px); box-sizing: border-box; }
-/* (2026-12-05) Le propos : un titre en trois temps (le dernier en or), le texte, une note sur l'association. */
+/* (2026-12-05) Le propos : un titre en trois temps (le dernier en or), puis le texte, sur un ton parlé (choix de Duncan). */
 .sd-club-propos { display: grid; align-content: center; gap: 26px; }
 .sd-club-titre { margin: 0; font: 900 clamp(48px, 5.4vw, 92px)/.98 var(--police-titre, "Arial Narrow", sans-serif); text-transform: uppercase; letter-spacing: .01em;
   color: var(--couleur-texte); text-shadow: 0 .045em 0 var(--metal-sombre), 0 .12em .3em color-mix(in srgb, var(--couleur-nuit) 70%, transparent); }
@@ -1809,8 +1809,6 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .sd-bouton--discord {
   -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
 .sd-club-corps { margin: 0; max-width: 44ch; font: 400 clamp(18px, 1.35vw, 20px)/1.65 var(--sd-police-texte); color: color-mix(in srgb, var(--couleur-texte) 80%, transparent); }
 .sd-club-corps b { font-weight: 500; color: var(--couleur-texte); }
-.sd-club-note { display: flex; align-items: center; gap: 12px; margin: 4px 0 0; font: 400 15px/1.4 var(--sd-police-texte); color: color-mix(in srgb, var(--couleur-texte) 62%, transparent); }
-.sd-club-note::before { content: ""; flex: 0 0 8px; height: 8px; background: linear-gradient(135deg, var(--metal-clair), var(--metal-sombre)); } /* un pixel d'or */
 /* (2026-12-05) La carte : la France en points (pixels) d'or éteint, plus vifs autour des villes des joueurs, reliées par des arcs.
    Deux calques de même cadre : les points (révélés de haut en bas, par paliers, comme un balayage d'écran), puis arcs et étoiles.
    Tout est fixe une fois révélé, sauf un halo lent autour des étoiles (coupé en mode calme et aux niveaux allégés). */
@@ -1839,7 +1837,6 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .sd-bouton--discord {
 .sd-ville--gauche { transform: translate(calc(-100% - 22px), -50%); text-align: right; }
 .sd-ville--droite { transform: translate(22px, -50%); }
 .sd-ville--bas { transform: translate(calc(-100% + 14px), 24px); text-align: right; }
-.sd-carte figcaption { position: absolute; left: 0; bottom: -4px; font: 400 14px/1.3 var(--sd-police-texte); color: color-mix(in srgb, var(--couleur-texte) 55%, transparent); }
 .sd-scene[data-calme] .sd-carte-points { clip-path: none; transition: none; }
 .sd-scene[data-calme] .sd-carte-arc { stroke-dashoffset: 0; transition: none; }
 .sd-scene[data-calme] .sd-carte-etoile { transform: none; transition: none; }
@@ -2153,7 +2150,7 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .sd-bouton--discord {
         '<svg viewBox="0 0 452 450" aria-hidden="true" focusable="false"><defs><linearGradient id="sd-carte-or" x1="0" y1="0" x2="1" y2="1">' +
           '<stop offset="0" style="stop-color:var(--metal-reflet)"/><stop offset=".45" style="stop-color:var(--metal-clair)"/><stop offset="1" style="stop-color:var(--metal-sombre)"/></linearGradient></defs>' +
           arcs + etoiles + '</svg>' + etiquettes +
-        '<figcaption aria-hidden="true">D\'où jouent les cinq joueurs · saison 2026-27</figcaption></figure>';
+        '</figure>';
     })();
     const canal = (adresse, nom, icone, texte, action, enDirect) => lienClub(adresse, 'sd-canal sd-revele',
       '<span class="sd-canal-icone">' + iconeTrait(icone) + '</span><span class="sd-canal-nom">' + nom + (enDirect ? '<i class="sd-canal-live"><i></i>En direct</i>' : '') + '</span>' +
@@ -2164,9 +2161,9 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .sd-bouton--discord {
           '<div class="sd-club-propos">' +
             '<p class="sd-sur-titre sd-revele"><b>02</b>Le club</p>' +
             '<h2 class="sd-club-titre"><span class="sd-revele" style="--k:1">Cinq joueurs.</span><span class="sd-revele" style="--k:2">Trois villes.</span><span class="sd-revele" style="--k:3"><em>Un seul serveur.</em></span></h2>' +
-            '<p class="sd-club-corps sd-revele" style="--k:4">MANSUR est une équipe <b>Valorant</b>. Elle dispute <b>Premier</b>, la compétition par équipes de Riot Games, à chaque acte : les matchs se jouent le samedi soir, un capitaine au micro.</p>' +
-            '<p class="sd-club-corps sd-revele" style="--k:5">Ses joueurs vivent à Nice, dans le Jura et à Bordeaux. Chaque soir de match, ils se retrouvent sur le même serveur.</p>' +
-            '<p class="sd-club-note sd-revele" style="--k:6">Le club se structure en association loi 1901, en cours de création.</p>' +
+            '<p class="sd-club-corps sd-revele" style="--k:4">Ils s\'arrachent sur Valo chaque samedi soir pour gagner leurs matchs de Premier, juste parce qu\'ils kiffent le jeu.</p>' +
+            '<p class="sd-club-corps sd-revele" style="--k:5">Derrière, il y a Maéva, la présidente de l\'asso, qui gère à peu près tout le reste.</p>' +
+            '<p class="sd-club-corps sd-revele" style="--k:6">Et entre deux pracs un peu chaotiques, ils font du contenu pour les réseaux. C\'est juste en dessous.</p>' +
           '</div>' +
           carteClub +
         '</div>' +
@@ -5516,7 +5513,7 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .mo-bouton--discord {
   mask: var(--etoile) 0 0 / 56px 56px repeat, var(--mo-apparition); mask-composite: intersect; }
 .mo-club-une { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: clamp(32px, calc(5 * var(--mo-vw)), 96px);
   min-height: var(--h); padding: clamp(150px, calc(18 * var(--mo-vh)), 180px) clamp(24px, calc(6 * var(--mo-vw)), 110px) clamp(56px, calc(9 * var(--mo-vh)), 110px); box-sizing: border-box; }
-/* (2026-12-05) Le propos : un titre en trois temps (le dernier en or), le texte, une note sur l'association. */
+/* (2026-12-05) Le propos : un titre en trois temps (le dernier en or), puis le texte, sur un ton parlé (choix de Duncan). */
 .mo-club-propos { display: grid; align-content: center; gap: 26px; }
 .mo-club-titre { margin: 0; font: 900 clamp(48px, calc(5.4 * var(--mo-vw)), 92px)/.98 var(--police-titre, "Arial Narrow", sans-serif); text-transform: uppercase; letter-spacing: .01em;
   color: var(--couleur-texte); text-shadow: 0 .045em 0 var(--metal-sombre), 0 .12em .3em color-mix(in srgb, var(--couleur-nuit) 70%, transparent); }
@@ -5526,8 +5523,6 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .mo-bouton--discord {
   -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
 .mo-club-corps { margin: 0; max-width: 44ch; font: 400 clamp(18px, calc(1.35 * var(--mo-vw)), 20px)/1.65 var(--mo-police-texte); color: color-mix(in srgb, var(--couleur-texte) 80%, transparent); }
 .mo-club-corps b { font-weight: 500; color: var(--couleur-texte); }
-.mo-club-note { display: flex; align-items: center; gap: 12px; margin: 4px 0 0; font: 400 15px/1.4 var(--mo-police-texte); color: color-mix(in srgb, var(--couleur-texte) 62%, transparent); }
-.mo-club-note::before { content: ""; flex: 0 0 8px; height: 8px; background: linear-gradient(135deg, var(--metal-clair), var(--metal-sombre)); } /* un pixel d'or */
 /* (2026-12-05) La carte : la France en points (pixels) d'or éteint, plus vifs autour des villes des joueurs, reliées par des arcs.
    Deux calques de même cadre : les points (révélés de haut en bas, par paliers, comme un balayage d'écran), puis arcs et étoiles.
    Tout est fixe une fois révélé, sauf un halo lent autour des étoiles (coupé en mode calme et aux niveaux allégés). */
@@ -5556,7 +5551,6 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .mo-bouton--discord {
 .mo-ville--gauche { transform: translate(calc(-100% - 22px), -50%); text-align: right; }
 .mo-ville--droite { transform: translate(22px, -50%); }
 .mo-ville--bas { transform: translate(calc(-100% + 14px), 24px); text-align: right; }
-.mo-carte figcaption { position: absolute; left: 0; bottom: -4px; font: 400 14px/1.3 var(--mo-police-texte); color: color-mix(in srgb, var(--couleur-texte) 55%, transparent); }
 .mo-scene[data-calme] .mo-carte-points { clip-path: none; transition: none; }
 .mo-scene[data-calme] .mo-carte-arc { stroke-dashoffset: 0; transition: none; }
 .mo-scene[data-calme] .mo-carte-etoile { transform: none; transition: none; }
@@ -5938,7 +5932,7 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .mo-barre-actions { -
         '<svg viewBox="0 0 452 450" aria-hidden="true" focusable="false"><defs><linearGradient id="mo-carte-or" x1="0" y1="0" x2="1" y2="1">' +
           '<stop offset="0" style="stop-color:var(--metal-reflet)"/><stop offset=".45" style="stop-color:var(--metal-clair)"/><stop offset="1" style="stop-color:var(--metal-sombre)"/></linearGradient></defs>' +
           arcs + etoiles + '</svg>' + etiquettes +
-        '<figcaption aria-hidden="true">D\'où jouent les cinq joueurs · saison 2026-27</figcaption></figure>';
+        '</figure>';
     })();
     const canal = (adresse, nom, icone, texte, action, enDirect) => lienClub(adresse, 'mo-canal mo-revele',
       '<span class="mo-canal-icone">' + iconeTrait(icone) + '</span><span class="mo-canal-nom">' + nom + (enDirect ? '<i class="mo-canal-live"><i></i>En direct</i>' : '') + '</span>' +
@@ -5949,9 +5943,9 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .mo-barre-actions { -
           '<div class="mo-club-propos">' +
             '<p class="mo-sur-titre mo-revele"><b>02</b>Le club</p>' +
             '<h2 class="mo-club-titre"><span class="mo-revele" style="--k:1">Cinq joueurs.</span><span class="mo-revele" style="--k:2">Trois villes.</span><span class="mo-revele" style="--k:3"><em>Un seul serveur.</em></span></h2>' +
-            '<p class="mo-club-corps mo-revele" style="--k:4">MANSUR est une équipe <b>Valorant</b>. Elle dispute <b>Premier</b>, la compétition par équipes de Riot Games, à chaque acte : les matchs se jouent le samedi soir, un capitaine au micro.</p>' +
-            '<p class="mo-club-corps mo-revele" style="--k:5">Ses joueurs vivent à Nice, dans le Jura et à Bordeaux. Chaque soir de match, ils se retrouvent sur le même serveur.</p>' +
-            '<p class="mo-club-note mo-revele" style="--k:6">Le club se structure en association loi 1901, en cours de création.</p>' +
+            '<p class="mo-club-corps mo-revele" style="--k:4">Ils s\'arrachent sur Valo chaque samedi soir pour gagner leurs matchs de Premier, juste parce qu\'ils kiffent le jeu.</p>' +
+            '<p class="mo-club-corps mo-revele" style="--k:5">Derrière, il y a Maéva, la présidente de l\'asso, qui gère à peu près tout le reste.</p>' +
+            '<p class="mo-club-corps mo-revele" style="--k:6">Et entre deux pracs un peu chaotiques, ils font du contenu pour les réseaux. C\'est juste en dessous.</p>' +
           '</div>' +
           carteClub +
         '</div>' +
