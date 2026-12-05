@@ -1811,9 +1811,9 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .sd-bouton--discord {
 .sd-club-corps b { font-weight: 500; color: var(--couleur-texte); }
 /* (2026-12-05) La flèche après le texte : elle se dessine (le trait, puis la pointe), puis descend doucement en boucle pour
    inviter à défiler. Un clic glisse jusqu'à la liste des réseaux. Mode calme : dessinée d'emblée, immobile. */
-/* (2026-12-05, croquis de Duncan) Grande flèche à boucle, partie du bout du texte. Une fois dessinée, elle ondule comme un serpent :
-   une vague parcourt le trait de la queue (fixée au texte) vers la tête, et la pointe tourne avec le corps. Tracé recalculé par le
-   code à chaque image, seulement quand la flèche est à l'écran ; ni en mode calme ni aux niveaux allégés (voir « serpent »). */
+/* (2026-12-05, croquis de Duncan) Grande flèche à boucle, partie du bout du texte. Une fois dessinée, elle est
+   « tenue en laisse » : la pointe tire vers la section suivante, le trait se tend, puis elle est retenue et revient.
+   Tracé recalculé par le code à chaque image, seulement quand la flèche est à l'écran ; ni en mode calme ni aux niveaux allégés (voir « laisse »). */
 .sd-club-fleche { display: block; width: 200px; height: 317px; margin: -34px 0 0 clamp(120px, 34%, 200px); color: var(--metal-clair); transition: color .25s; }
 .sd-club-fleche:hover { color: var(--metal-reflet); }
 @container (max-width: 900px) { .sd-club-fleche { width: 170px; height: 270px; margin: -30px 0 0 34%; } }
@@ -3827,34 +3827,43 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .sd-bouton--discord {
 
     // Apparition des blocs au défilement (une seule fois). Mode calme : tout est visible tout de suite (voir le CSS).
     const minuteriesPret = [];
-    // La flèche du club en serpent (2026-12-05) : le trait est échantillonné une fois au repos (points et normales), puis chaque
-    // image décale chaque point le long de sa normale par une onde qui avance vers la tête. L'amplitude est nulle à la queue (le
-    // trait reste accroché au texte) et monte le long du corps ; la pointe garde son dessin à main levée, tournée selon le corps.
-    const serpent = (() => {
+    // La flèche du club « tenue en laisse » (2026-12-05, idée de Duncan) : la pointe veut descendre vers la section suivante,
+    // elle tire (le trait se tend, ses courbes s'ouvrent un peu), arrive au bout de la laisse, est retenue d'un coup sec, revient
+    // un peu au-delà de sa place et s'y pose ; une pause, puis elle retente. La queue reste accrochée au texte. Le trait est
+    // échantillonné une fois au repos, puis recalculé à chaque image, seulement quand la flèche est à l'écran.
+    const laisse = (() => {
       const fleche = scene.querySelector('.sd-club-fleche');
-      let id = 0, t0 = 0, lance = false, visible = false, points = null, normales = null, pointeRepos = null, angleRepos = 0;
-      const N = 90, AMPLITUDE = 7, ONDES = 1.5, VITESSE = 0.6; // unités du dessin (240 de large), ondes sur le corps, ondes par seconde
+      let id = 0, t0 = 0, lance = false, visible = false, points = null, pointeRepos = null, angleRepos = 0;
+      // Réglages (unités du dessin, 240 de large) : course de la pointe, part de « tension » qui redresse le trait,
+      // durées de l'élan, du retour et de la pause (s).
+      const N = 90, COURSE = 15, TENSION = 0.2, ELAN = 0.85, RETOUR = 0.9, PAUSE = 1.1;
       const trait = fleche && fleche.querySelector('.sd-fleche-trait'), pointe = fleche && fleche.querySelector('.sd-fleche-pointe');
       const mesurer = () => {
         const L = trait.getTotalLength();
-        points = []; normales = [];
-        for (let i = 0; i <= N; i++) {
-          const s = L * i / N, p = trait.getPointAtLength(s), a = trait.getPointAtLength(Math.max(0, s - 1)), b = trait.getPointAtLength(Math.min(L, s + 1));
-          const dx = b.x - a.x, dy = b.y - a.y, n = Math.hypot(dx, dy) || 1;
-          points.push([p.x, p.y]); normales.push([-dy / n, dx / n]);
-        }
-        // La pointe au repos, relative au bout du trait, et la direction du bout (pour la faire tourner ensuite).
+        points = [];
+        for (let i = 0; i <= N; i++) { const p = trait.getPointAtLength(L * i / N); points.push([p.x, p.y]); }
         const nb = pointe.getAttribute('d').match(/-?[\d.]+/g).map(Number), [bx, by] = points[N], [ax, ay] = points[N - 4];
         pointeRepos = [[nb[0] - bx, nb[1] - by], [nb[4] - bx, nb[5] - by]];
         angleRepos = Math.atan2(by - ay, bx - ax);
       };
+      // La traction au fil d'un cycle (0 = au repos, 1 = au bout de la laisse) : un élan qui accélère, puis une retenue
+      // amortie qui repasse un peu au-dessus du repos (valeurs négatives) avant de s'y poser.
+      const traction = temps => {
+        const cycle = ELAN + RETOUR + PAUSE, t = temps % cycle;
+        if (t < ELAN) { const x = t / ELAN; return x * x * (2.2 - 1.2 * x); } // part doucement, arrive vite en butée
+        const r = t - ELAN;
+        if (r < RETOUR) return Math.exp(-5.5 * r / RETOUR) * Math.cos(2.6 * Math.PI * r / RETOUR);
+        return 0;
+      };
       const pas = t => {
-        const temps = (t - t0) / 1000, entree = Math.min(1, temps / 1.5), corps = [];
-        for (let i = 0; i <= N; i++) {
-          const u = i / N, accroche = Math.min(1, u / 0.3), env = accroche * accroche * (3 - 2 * accroche); // 0 à la queue, 1 dès le premier tiers
-          const decal = AMPLITUDE * entree * env * Math.sin(2 * Math.PI * (u * ONDES - temps * VITESSE));
-          corps.push([points[i][0] + normales[i][0] * decal, points[i][1] + normales[i][1] * decal]);
-        }
+        const temps = (t - t0) / 1000, k = traction(temps), [qx, qy] = points[0], [hx, hy] = points[N];
+        const tx = hx, ty = hy + COURSE * k; // où la pointe est tirée : droit vers le bas
+        const corps = points.map(([x, y], i) => {
+          const u = i / N, w = Math.pow(u, 2.2); // la queue ne bouge pas, la tête suit toute la course
+          const lx = qx + (tx - qx) * u, ly = qy + (ty - qy) * u; // la laisse tendue : la droite de la queue à la tête tirée
+          const tendu = TENSION * Math.max(0, k) * Math.sin(Math.PI * u); // les courbes s'ouvrent quand on tire, pas quand on revient
+          return [x + (lx - x) * tendu, y + COURSE * k * w + (ly - y) * tendu];
+        });
         trait.setAttribute('d', 'M' + corps.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L'));
         const [bx, by] = corps[N], [ax, ay] = corps[N - 4], rot = Math.atan2(by - ay, bx - ax) - angleRepos, c = Math.cos(rot), s = Math.sin(rot);
         const aile = ([x, y]) => (bx + x * c - y * s).toFixed(1) + ' ' + (by + x * s + y * c).toFixed(1);
@@ -3866,12 +3875,13 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .sd-bouton--discord {
       if (observateur) observateur.observe(fleche);
       return {
         lancer() { if (!fleche || lance) return; mesurer(); lance = true; t0 = performance.now(); reprendre(); },
-        arreter() { cancelAnimationFrame(id); id = 0; if (observateur) observateur.disconnect(); }
+        arreter() { cancelAnimationFrame(id); id = 0; if (observateur) observateur.disconnect(); },
+        traction // pour les vérifications
       };
     })();
     function reveler(el) {
       el.classList.add('vu');
-      if (el.matches('.sd-club-fleche') && !calme && qualite === 'complet') minuteriesPret.push(setTimeout(serpent.lancer, 2700));
+      if (el.matches('.sd-club-fleche') && !calme && qualite === 'complet') minuteriesPret.push(setTimeout(laisse.lancer, 2700));
       observateurRevele.unobserve(el);
       minuteriesPret.push(setTimeout(() => el.classList.add('pret'), calme ? 0 : 1200));
       if (!calme) (el.matches('.sd-chiffre') ? [el.querySelector('b')] : el.querySelectorAll('.sd-chiffre b')).forEach(compter); // les chiffres comptent jusqu'à leur valeur
@@ -3925,7 +3935,7 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .sd-bouton--discord {
     }));
     scene.querySelectorAll('.sd-revele').forEach(el => observateurRevele.observe(el));
     miseEnPageNav();
-    function arreterNav() { observateurVedette.disconnect(); observateurNav.disconnect(); observateurRevele.disconnect(); cancelAnimationFrame(idMiseEnPageNav); clearInterval(minuterieMatch); cancelAnimationFrame(idGlisse); cancelAnimationFrame(idPortail); cancelAnimationFrame(idHero); idHero = 0; cancelAnimationFrame(idMolette); minuteriesPret.forEach(clearTimeout); serpent.arreter(); }
+    function arreterNav() { observateurVedette.disconnect(); observateurNav.disconnect(); observateurRevele.disconnect(); cancelAnimationFrame(idMiseEnPageNav); clearInterval(minuterieMatch); cancelAnimationFrame(idGlisse); cancelAnimationFrame(idPortail); cancelAnimationFrame(idHero); idHero = 0; cancelAnimationFrame(idMolette); minuteriesPret.forEach(clearTimeout); laisse.arreter(); }
 
     return {
       changerQualite(niveau) {
@@ -5588,9 +5598,9 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .mo-bouton--discord {
 .mo-club-corps b { font-weight: 500; color: var(--couleur-texte); }
 /* (2026-12-05) La flèche après le texte : elle se dessine (le trait, puis la pointe), puis descend doucement en boucle pour
    inviter à défiler. Un clic glisse jusqu'à la liste des réseaux. Mode calme : dessinée d'emblée, immobile. */
-/* (2026-12-05, croquis de Duncan) Grande flèche à boucle, partie du bout du texte. Une fois dessinée, elle ondule comme un serpent :
-   une vague parcourt le trait de la queue (fixée au texte) vers la tête, et la pointe tourne avec le corps. Tracé recalculé par le
-   code à chaque image, seulement quand la flèche est à l'écran ; ni en mode calme ni aux niveaux allégés (voir « serpent »). */
+/* (2026-12-05, croquis de Duncan) Grande flèche à boucle, partie du bout du texte. Une fois dessinée, elle est
+   « tenue en laisse » : la pointe tire vers la section suivante, le trait se tend, puis elle est retenue et revient.
+   Tracé recalculé par le code à chaque image, seulement quand la flèche est à l'écran ; ni en mode calme ni aux niveaux allégés (voir « laisse »). */
 .mo-club-fleche { display: block; width: 200px; height: 317px; margin: -34px 0 0 clamp(120px, 34%, 200px); color: var(--metal-clair); transition: color .25s; }
 .mo-club-fleche:hover { color: var(--metal-reflet); }
 @container (max-width: 900px) { .mo-club-fleche { width: 170px; height: 270px; margin: -30px 0 0 34%; } }
@@ -8109,34 +8119,43 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .mo-barre-actions { -
 
     // Apparition des blocs au défilement (une seule fois). Mode calme : tout est visible tout de suite (voir le CSS).
     const minuteriesPret = [];
-    // La flèche du club en serpent (2026-12-05) : le trait est échantillonné une fois au repos (points et normales), puis chaque
-    // image décale chaque point le long de sa normale par une onde qui avance vers la tête. L'amplitude est nulle à la queue (le
-    // trait reste accroché au texte) et monte le long du corps ; la pointe garde son dessin à main levée, tournée selon le corps.
-    const serpent = (() => {
+    // La flèche du club « tenue en laisse » (2026-12-05, idée de Duncan) : la pointe veut descendre vers la section suivante,
+    // elle tire (le trait se tend, ses courbes s'ouvrent un peu), arrive au bout de la laisse, est retenue d'un coup sec, revient
+    // un peu au-delà de sa place et s'y pose ; une pause, puis elle retente. La queue reste accrochée au texte. Le trait est
+    // échantillonné une fois au repos, puis recalculé à chaque image, seulement quand la flèche est à l'écran.
+    const laisse = (() => {
       const fleche = scene.querySelector('.mo-club-fleche');
-      let id = 0, t0 = 0, lance = false, visible = false, points = null, normales = null, pointeRepos = null, angleRepos = 0;
-      const N = 90, AMPLITUDE = 7, ONDES = 1.5, VITESSE = 0.6; // unités du dessin (240 de large), ondes sur le corps, ondes par seconde
+      let id = 0, t0 = 0, lance = false, visible = false, points = null, pointeRepos = null, angleRepos = 0;
+      // Réglages (unités du dessin, 240 de large) : course de la pointe, part de « tension » qui redresse le trait,
+      // durées de l'élan, du retour et de la pause (s).
+      const N = 90, COURSE = 15, TENSION = 0.2, ELAN = 0.85, RETOUR = 0.9, PAUSE = 1.1;
       const trait = fleche && fleche.querySelector('.mo-fleche-trait'), pointe = fleche && fleche.querySelector('.mo-fleche-pointe');
       const mesurer = () => {
         const L = trait.getTotalLength();
-        points = []; normales = [];
-        for (let i = 0; i <= N; i++) {
-          const s = L * i / N, p = trait.getPointAtLength(s), a = trait.getPointAtLength(Math.max(0, s - 1)), b = trait.getPointAtLength(Math.min(L, s + 1));
-          const dx = b.x - a.x, dy = b.y - a.y, n = Math.hypot(dx, dy) || 1;
-          points.push([p.x, p.y]); normales.push([-dy / n, dx / n]);
-        }
-        // La pointe au repos, relative au bout du trait, et la direction du bout (pour la faire tourner ensuite).
+        points = [];
+        for (let i = 0; i <= N; i++) { const p = trait.getPointAtLength(L * i / N); points.push([p.x, p.y]); }
         const nb = pointe.getAttribute('d').match(/-?[\d.]+/g).map(Number), [bx, by] = points[N], [ax, ay] = points[N - 4];
         pointeRepos = [[nb[0] - bx, nb[1] - by], [nb[4] - bx, nb[5] - by]];
         angleRepos = Math.atan2(by - ay, bx - ax);
       };
+      // La traction au fil d'un cycle (0 = au repos, 1 = au bout de la laisse) : un élan qui accélère, puis une retenue
+      // amortie qui repasse un peu au-dessus du repos (valeurs négatives) avant de s'y poser.
+      const traction = temps => {
+        const cycle = ELAN + RETOUR + PAUSE, t = temps % cycle;
+        if (t < ELAN) { const x = t / ELAN; return x * x * (2.2 - 1.2 * x); } // part doucement, arrive vite en butée
+        const r = t - ELAN;
+        if (r < RETOUR) return Math.exp(-5.5 * r / RETOUR) * Math.cos(2.6 * Math.PI * r / RETOUR);
+        return 0;
+      };
       const pas = t => {
-        const temps = (t - t0) / 1000, entree = Math.min(1, temps / 1.5), corps = [];
-        for (let i = 0; i <= N; i++) {
-          const u = i / N, accroche = Math.min(1, u / 0.3), env = accroche * accroche * (3 - 2 * accroche); // 0 à la queue, 1 dès le premier tiers
-          const decal = AMPLITUDE * entree * env * Math.sin(2 * Math.PI * (u * ONDES - temps * VITESSE));
-          corps.push([points[i][0] + normales[i][0] * decal, points[i][1] + normales[i][1] * decal]);
-        }
+        const temps = (t - t0) / 1000, k = traction(temps), [qx, qy] = points[0], [hx, hy] = points[N];
+        const tx = hx, ty = hy + COURSE * k; // où la pointe est tirée : droit vers le bas
+        const corps = points.map(([x, y], i) => {
+          const u = i / N, w = Math.pow(u, 2.2); // la queue ne bouge pas, la tête suit toute la course
+          const lx = qx + (tx - qx) * u, ly = qy + (ty - qy) * u; // la laisse tendue : la droite de la queue à la tête tirée
+          const tendu = TENSION * Math.max(0, k) * Math.sin(Math.PI * u); // les courbes s'ouvrent quand on tire, pas quand on revient
+          return [x + (lx - x) * tendu, y + COURSE * k * w + (ly - y) * tendu];
+        });
         trait.setAttribute('d', 'M' + corps.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L'));
         const [bx, by] = corps[N], [ax, ay] = corps[N - 4], rot = Math.atan2(by - ay, bx - ax) - angleRepos, c = Math.cos(rot), s = Math.sin(rot);
         const aile = ([x, y]) => (bx + x * c - y * s).toFixed(1) + ' ' + (by + x * s + y * c).toFixed(1);
@@ -8148,12 +8167,13 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .mo-barre-actions { -
       if (observateur) observateur.observe(fleche);
       return {
         lancer() { if (!fleche || lance) return; mesurer(); lance = true; t0 = performance.now(); reprendre(); },
-        arreter() { cancelAnimationFrame(id); id = 0; if (observateur) observateur.disconnect(); }
+        arreter() { cancelAnimationFrame(id); id = 0; if (observateur) observateur.disconnect(); },
+        traction // pour les vérifications
       };
     })();
     function reveler(el) {
       el.classList.add('vu');
-      if (el.matches('.mo-club-fleche') && !calme && qualite === 'complet') minuteriesPret.push(setTimeout(serpent.lancer, 2700));
+      if (el.matches('.mo-club-fleche') && !calme && qualite === 'complet') minuteriesPret.push(setTimeout(laisse.lancer, 2700));
       observateurRevele.unobserve(el);
       minuteriesPret.push(setTimeout(() => el.classList.add('pret'), calme ? 0 : 1200));
       if (!calme) (el.matches('.mo-chiffre') ? [el.querySelector('b')] : el.querySelectorAll('.mo-chiffre b')).forEach(compter); // les chiffres comptent jusqu'à leur valeur
@@ -8213,7 +8233,7 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .mo-barre-actions { -
     }, { passive: true });
     scene.querySelectorAll('.mo-revele').forEach(el => observateurRevele.observe(el));
     miseEnPageNav();
-    function arreterNav() { observateurVedette.disconnect(); observateurNav.disconnect(); observateurRevele.disconnect(); cancelAnimationFrame(idMiseEnPageNav); clearInterval(minuterieMatch); cancelAnimationFrame(idGlisse); cancelAnimationFrame(idPortail); cancelAnimationFrame(idHero); idHero = 0; cancelAnimationFrame(idMolette); minuteriesPret.forEach(clearTimeout); serpent.arreter(); }
+    function arreterNav() { observateurVedette.disconnect(); observateurNav.disconnect(); observateurRevele.disconnect(); cancelAnimationFrame(idMiseEnPageNav); clearInterval(minuterieMatch); cancelAnimationFrame(idGlisse); cancelAnimationFrame(idPortail); cancelAnimationFrame(idHero); idHero = 0; cancelAnimationFrame(idMolette); minuteriesPret.forEach(clearTimeout); laisse.arreter(); }
 
     return {
       changerQualite(niveau) {
