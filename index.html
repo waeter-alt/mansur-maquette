@@ -2424,6 +2424,7 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .sd-bouton--discord {
     let largeur = 0, hauteur = 0, longueur = 0;
     let dosHautPx = 0, zoneHautPx = 0; // haut du dos et de la zone des cartes, dans le repère du tissu (pour l'apparition des cartes)
     let basDuColEcran = 0; // bas du col au centre, sur l'écran, à l'arrêt (pour savoir jusqu'où un hologramme peut monter)
+    let hautLibreSelection = 0; // place au-dessus de la zone des cartes quand un joueur est choisi (le menu est alors replié)
     // Le défilement du hero : la transition du maillot (longueur), puis un temps d'arrêt sur l'équipe (arretEquipe).
     let arretEquipe = 0, largeurCarte = 200, hauteurCarte = 300, zoneHauteurPx = 400;
     let actif = -1;               // le joueur choisi (-1 : toute l'équipe en formation)
@@ -2515,15 +2516,16 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .sd-bouton--discord {
       let hauteurHolo = 0, hautHolo = 0; // la carte projetée à gauche : hauteur et position (pour caler l'agent dessus)
       // Ce qu'on projette : la bannière du joueur (2 de large pour 3 de haut) ; univers tajine : la face de la carte.
       const rapport = univers === 'tajine' ? hauteurCarte / largeurCarte : 1.5;
-      // Écran peu haut (portable 13 pouces avec barres du navigateur) : les hologrammes, posés sur les côtés, peuvent monter
-      // au-dessus de la zone des cartes, sur le tissu sous le bras du col (qui remonte vers les bords), jusque sous le menu.
-      // Sans cela, la bannière serait trop petite et ne s'afficherait pas du tout. Elle ne monte que pour atteindre au plus
-      // 240 px de large : un écran assez haut garde exactement la taille d'avant.
-      const brasCol = r.pente * Math.max(0, largeur / 2 - (24 + libreDroite));
-      const hautLibre = Math.max(0, Math.min(zoneHaut + brasCol - 12, basDuColEcran + zoneHaut - hautMenu() - 40));
+      // Écran peu haut (portable avec barres du navigateur, fenêtre réduite) : les hologrammes n'apparaissent qu'une fois un
+      // joueur choisi, et le menu est alors replié. Ils peuvent donc monter au-dessus de la zone des cartes, jusqu'en haut de
+      // l'écran (zoom de la bannière compris). Sans cela, la bannière serait trop petite et ne s'afficherait pas du tout.
+      // Elle ne monte que pour atteindre au plus 240 px de large : un écran assez haut garde exactement la taille d'avant.
+      const hautLibre = Math.max(0, basDuColEcran + zoneHaut - 12); // du haut de la zone des cartes au haut de l'écran
+      hautLibreSelection = Math.max(0, hautLibre - 10);
+      const zoomFiche = univers === 'tajine' ? 1 : Math.max(1, r.ficheZoom);
       const holoLargeurMax = Math.min(largeurCarte * r.holoTaille, (libreDroite - 24) * 0.9);
       const holoDansZone = Math.min(holoLargeurMax, (zoneHauteur - ecartFaisceau) / rapport);
-      const holoEnMontant = Math.min(holoLargeurMax, 240, (zoneHauteur + hautLibre - ecartFaisceau) / rapport);
+      const holoEnMontant = Math.min(holoLargeurMax, 240, (zoneHauteur + hautLibre - ecartFaisceau) / (rapport * zoomFiche));
       let holoL = Math.max(holoDansZone, holoEnMontant);
       const hauteurHoloMax = Math.max(zoneHauteur - ecartFaisceau, holoL * rapport); // l'agent prend la même hauteur
       holoDisponible = !etroit && holoL >= (univers === 'tajine' ? 120 : 180); // plus étroite, la bannière serait illisible
@@ -2701,7 +2703,10 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .sd-bouton--discord {
       // Le joueur choisi laisse toujours la place au banc en dessous, avec entre les deux au moins 62 px pour le bouton
       // « Toute l'équipe » (la carte retournée grossit de « agrandissement » : on en tient compte).
       const sBanc = r.tailleBanc, agrandi = r.agrandissement;
-      const sChoisi = Math.min(r.tailleChoisie, ((Z - H * sBanc - 72) * 2) / ((1 + agrandi) * H));
+      // Écran peu haut : le joueur choisi peut monter au-dessus de la zone (le menu est replié pendant la sélection) plutôt que
+      // de rétrécir. Il ne monte que de ce qui lui manque ; un écran assez haut garde la place et la taille d'avant.
+      const sChoisi = Math.min(r.tailleChoisie, ((Z + hautLibreSelection - H * sBanc - 72) * 2) / ((1 + agrandi) * H));
+      const montee = Math.min(hautLibreSelection, Math.max(0, (1 + agrandi) * H * sChoisi / 2 + H * sBanc + 72 - Z));
       const banc = cartes.map((_, i) => i).filter(i => i !== actif);
       const largeurBanc = banc.length * L * sBanc + (banc.length - 1) * 12;
       const yBanc = Z / 2 - (H * sBanc) / 2 - 4;
@@ -2722,7 +2727,7 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .sd-bouton--discord {
           z = 40 - Math.abs(i - 2) * 2 + (i === apercu ? 10 : 0);
         } else if (i === actif) {
           x = 0;
-          y = -Z / 2 + (H * sChoisi) / 2 + 6;
+          y = -Z / 2 - montee + (H * sChoisi) / 2 + 6;
           echelle = sChoisi;
           z = 50;
         } else {
@@ -2743,7 +2748,7 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .sd-bouton--discord {
       });
       majIndiceClic();
       // Le bouton « Toute l'équipe » : au centre, à mi-chemin entre le bas de la carte choisie (agrandie) et le haut du banc.
-      const basCarte = -Z / 2 + (H * sChoisi) / 2 + 6 + (H * sChoisi * agrandi) / 2;
+      const basCarte = -Z / 2 - montee + (H * sChoisi) / 2 + 6 + (H * sChoisi * agrandi) / 2;
       const hautBanc = yBanc - (H * sBanc) / 2;
       retour.style.left = (largeur / 2) + 'px';
       retour.style.top = (Z / 2 + (basCarte + hautBanc) / 2) + 'px';
@@ -3052,9 +3057,10 @@ html:is([data-qualite="allege"], [data-qualite="minimal"]) .sd-bouton--discord {
     // Progression à laquelle la transition s'arrête : la pointe du V est alors à « arret » % de la hauteur de l'écran.
     // (Un pourcentage de défilement ne donnerait pas le même résultat selon les proportions de l'écran.)
     const hautMenu = () => 44 + (scene.clientWidth < 1180 ? 68 : 84); // bandeau du match (toujours visible) + barre du menu
-    // Écran de moins de 720 px de haut (portable avec les barres du navigateur) : la pointe du col passe un peu sous le menu
-    // (jusqu'à 45 px à 630 px de haut) pour rendre de la hauteur aux cartes. À 720 px et plus, rien ne change.
-    const glisseSousMenu = () => Math.min(50, Math.max(0, (720 - hauteur) * 0.5));
+    // Écran de moins de 720 px de haut (portable avec les barres du navigateur, fenêtre réduite) : la pointe du col passe
+    // sous le menu pour rendre de la hauteur aux cartes (45 px à 630 px de haut, tout le col vers 460 px). À 720 px et plus,
+    // rien ne change.
+    const glisseSousMenu = () => Math.min(130, Math.max(0, (720 - hauteur) * 0.5));
     function progressionArret() {
       const depart = geometrie(0).pointe, fin = geometrie(1).pointe;
       const visee = hautMenu() + (r.arret / 100) * hauteur - glisseSousMenu();
